@@ -24,22 +24,49 @@ public class EmergencyRoom {
     public void addPatient(patient patient) {
         patientQueue.add(patient);
         patientList.add(patient);
+        patientRecords.put(patient.getPatientId(), patient);
     }
     
     //proccess the next patient
     public patient processNextPatient() { 
         // we remove the highest priority patient from the PriorityQueue
         //so we can move into the next patient
-        return patientQueue.poll();
+         patient p = patientQueue.poll();
+
+        if (p != null) {
+            patientList.remove(p);
+            patientRecords.remove(p.getPatientId());
+        }
+        return p;
     }
     
-    //registering patients by adding their id
-    public void registerPatient(String id, patient patient) {
-        patientRecords.put(id, patient);
-    }
     
     //finding patients with their id
     public patient findPatient(String id) {
         return patientRecords.get(id);
+    }
+    
+    
+    // changing priority for patients who have waited too long
+    public void applyAging(long currentTime, long threshold) {
+        // temporarily stores patients
+        ArrayList<patient> updatedPatients = new ArrayList<>();
+        // removes patients from the queue one at a time
+        while (!patientQueue.isEmpty()) {
+
+            patient p = patientQueue.poll();
+            // checks if patient has waited long enough
+            if (currentTime - p.getArrivalTime() >= threshold) {
+
+                // Improves priority if it is not already 1
+                if (p.getEffectivePriority() > 1) {
+                    p.setEffectivePriority(p.getEffectivePriority() - 1);
+                }
+            }
+          updatedPatients.add(p);
+            
+        }
+      patientQueue.addAll(updatedPatients);
+        
     }
 }
